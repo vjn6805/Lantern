@@ -1,0 +1,69 @@
+flowchart TB
+    subgraph Sources["External content sources"]
+        WEB["Web pages<br/>current + archived<br/>crawler · 176 languages claimed"]
+        PUB["Publications<br/>journals · Crossref · repositories"]
+        STU["Student papers<br/>global repository + institution private"]
+    end
+
+    subgraph Ingest["Ingestion"]
+        NORM["normalise · language ID · dedupe<br/>boilerplate removal"]
+        FP0["fingerprint corpus docs"]
+        IDX0["corpus index + LSH"]
+    end
+
+    subgraph Submit["Submission data flow"]
+        UP["Original file<br/>(object store, immutable)"]
+        TXT["Extracted text + structure map<br/>(object store)"]
+        META["Document metadata<br/>(PostgreSQL)"]
+        WORDS["Word count + language"]
+        FPD["Submission fingerprint"]
+    end
+
+    subgraph Analysis["Analysis"]
+        SM["Similarity: candidates → matches →<br/>rank → exclude → group → score"]
+        AIM["AI detection: language → windows →<br/>scores → threshold → abstain/flag"]
+        AUM["Authorship: metadata flags +<br/>cross-submission comparison"]
+    end
+
+    subgraph Output["Reports & delivery"]
+        REP["Similarity report revision<br/>(matches, sources, score, filters)"]
+        AIR["AI writing report<br/>(overall %, sentence flags, model)"]
+        AUR["Authorship report"]
+        VIEW["Viewer (HTML) · PDF · JSON/CSV"]
+        WH2["Webhooks + LTI gradebook"]
+        AUD["Audit log: views, exports, decisions"]
+    end
+
+    subgraph Governance["Governance (INFERRED design)"]
+        CONSENT["Institution consent + student opt-in/out<br/>'do not store' setting"]
+        RET["Retention & residency<br/>per-tenant KMS, deletion tombstones"]
+        MODELG["Model registry + versioning<br/>calibration + bias reports"]
+    end
+
+    WEB & PUB & STU --> NORM --> FP0 --> IDX0
+    CONSENT -.-> STU
+
+    UP --> TXT --> WORDS --> FPD
+    TXT --> SM
+    FPD --> SM
+    IDX0 --> SM
+    UP --> META --> AUM
+    TXT --> AIM
+    AIM --> MODELG
+    STU -.-> AUM
+
+    SM --> REP --> VIEW
+    AIM --> AIR --> VIEW
+    AUM --> AUR --> VIEW
+    REP --> WH2
+    AIR --> AUD
+    VIEW --> AUD
+    RET -.-> UP
+    RET -.-> TXT
+    RET -.-> REP
+    RET -.-> AIR
+
+    classDef v fill:#d4edda,stroke:#155724,color:#000
+    classDef i fill:#fff3cd,stroke:#856404,color:#000
+    class WEB,PUB,STU,UP,TXT,REP,AIR,AUR,VIEW,WH2,CONSENT,SM,AIM,AUM v
+    class NORM,FP0,IDX0,WORDS,FPD,META,RET,MODELG,AUD i

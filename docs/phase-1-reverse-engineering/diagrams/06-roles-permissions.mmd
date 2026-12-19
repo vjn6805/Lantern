@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph Institution["Institution tenant (VERIFIED roles, INFERRED RBAC detail)"]
+        ADMIN["Administrator<br/>account settings · features · API keys<br/>translated matching · original settings"]
+        INV["Investigator (Authorship)<br/>run Authorship Reports · dashboard<br/>up to 100 prior submissions"]
+        INST["Instructor<br/>create classes/assignments · repos & exclusions<br/>view all reports · grade · extensions<br/>submit on behalf · resync grades"]
+        TA["Teaching Assistant (educator role)<br/>grading & feedback per assignment"]
+        STU["Student (Learner)<br/>submit · view own report if enabled<br/>view feedback after release date"]
+        API["API client (integration scope)<br/>acts for user_id · role enum<br/>INSTRUCTOR/LEARNER/EDITOR/USER/APPLICANT/ADMIN/UNDEFINED"]
+        VIEWER["Viewer permission presets<br/>may_view_submission_full_source<br/>may_view_document_details_panel"]
+    end
+
+    subgraph Objects["Protected objects"]
+        O1["Own submission"]
+        O2["Course submissions"]
+        O3["Similarity report"]
+        O4["AI writing report"]
+        O5["Document details / metadata"]
+        O6["Authorship report"]
+        O7["Institution settings & API keys"]
+        O8["Audit log"]
+    end
+
+    STU -->|"read/write"| O1
+    STU -->|"read if enabled"| O3
+    STU -->|"read if enabled"| O4
+    TA -->|"read/grade"| O2
+    TA -->|"read"| O3
+    INST -->|"read/grade"| O2
+    INST -->|"read/filter/export"| O3
+    INST -->|"read"| O4
+    INST -->|"read if enabled"| O5
+    INST -->|"view"| O8
+    INV -->|"create/read"| O6
+    INV -->|"read"| O5
+    ADMIN -->|"manage"| O7
+    ADMIN -->|"read"| O8
+    API -->|"scoped via viewer_permissions"| O3
+    VIEWER -->|"gates"| O3
+    VIEWER -->|"gates"| O5
+
+    classDef role fill:#e7f1ff,stroke:#084298,color:#000
+    classDef obj fill:#f8f9fa,stroke:#6c757d,color:#000
+    class ADMIN,INV,INST,TA,STU,API,VIEWER role
+    class O1,O2,O3,O4,O5,O6,O7,O8 obj

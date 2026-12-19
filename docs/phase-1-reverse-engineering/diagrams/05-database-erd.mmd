@@ -1,0 +1,242 @@
+erDiagram
+    %% PROPOSED schema for our open-source platform (INFERRED).
+    %% Not Turnitin's schema (UNKNOWN). Entities reflect documented TCA concepts.
+    INSTITUTION ||--o{ USER : has
+    INSTITUTION ||--o{ COURSE : owns
+    INSTITUTION ||--o{ API_KEY : issues
+    INSTITUTION ||--o{ LTI_REGISTRATION : configures
+    INSTITUTION ||--o{ WEBHOOK : registers
+    INSTITUTION ||--o{ AUDIT_LOG : records
+
+    USER ||--o{ EULA_ACCEPTANCE : accepts
+    USER ||--o{ ENROLLMENT : has
+    COURSE ||--o{ ENROLLMENT : includes
+    COURSE ||--o{ ASSIGNMENT : contains
+
+    ASSIGNMENT ||--o{ SUBMISSION : receives
+    USER ||--o{ SUBMISSION : submits
+    SUBMISSION ||--o{ SUBMISSION_VERSION : versions
+    SUBMISSION ||--o{ METADATA_EXTRACTION : yields
+    SUBMISSION ||--o{ PROCESS_EVENT : captures_optional
+    SUBMISSION ||--o{ REPORT : generates
+    SUBMISSION ||--o{ AI_REPORT : produces
+
+    REPORT ||--|| REPORT_SCORE : has
+    REPORT ||--o{ MATCH : contains
+    MATCH }o--|| SOURCE : references
+    REPORT ||--o{ REPORT_VIEW : audited_by
+
+    AI_REPORT ||--o{ AI_SENTENCE : scores
+
+    INSTITUTION ||--o{ AUTHORSHIP_REPORT : requests
+    AUTHORSHIP_REPORT ||--o{ AUTHORSHIP_FILE : compares
+    AUTHORSHIP_REPORT ||--o{ AUTHORSHIP_FLAG : lists
+    AUTHORSHIP_FILE }o--|| SUBMISSION : references
+
+    WEBHOOK ||--o{ WEBHOOK_DELIVERY : delivers
+
+    INSTITUTION {
+        uuid id PK
+        string name
+        string plan
+        string data_region
+        int retention_days
+    }
+    USER {
+        uuid id PK
+        uuid institution_id FK
+        string external_id
+        string email
+        string role
+        string locale
+    }
+    COURSE {
+        uuid id PK
+        uuid institution_id FK
+        string name
+        string lms_context_id
+    }
+    ASSIGNMENT {
+        uuid id PK
+        uuid course_id FK
+        string title
+        string type
+        jsonb settings
+        timestamp due_at
+    }
+    SUBMISSION {
+        uuid id PK
+        uuid assignment_id FK
+        uuid student_id FK
+        string title
+        string status
+        int words_total
+        string language
+        string sha256
+        string text_object_key
+        int version
+        timestamp deleted_at
+    }
+    SUBMISSION_VERSION {
+        uuid id PK
+        uuid submission_id FK
+        int version
+        string sha256
+        int words_total
+    }
+    METADATA_EXTRACTION {
+        uuid submission_id FK
+        string author
+        string last_modified_by
+        string page_size
+        string software
+        bool hidden_text
+        string spelling_variant
+        jsonb raw
+    }
+    PROCESS_EVENT {
+        uuid id PK
+        uuid submission_id FK
+        string kind
+        int offset_ms
+        jsonb payload
+    }
+    REPORT {
+        uuid id PK
+        uuid submission_id FK
+        string kind
+        string status
+        int revision
+        jsonb settings
+        bool priority
+    }
+    REPORT_SCORE {
+        uuid report_id FK
+        decimal overall_pct
+        int matched_words
+        int total_words
+        jsonb groups
+        jsonb exclusions
+    }
+    MATCH {
+        uuid id PK
+        uuid report_id FK
+        int query_start
+        int query_end
+        int matched_words
+        string group_label
+        uuid source_id FK
+        int source_start
+        int source_end
+        decimal score
+    }
+    SOURCE {
+        uuid id PK
+        string repository
+        string external_id
+        string url
+        string title
+        timestamp crawled_at
+        string content_hash
+        decimal quality_weight
+    }
+    AI_REPORT {
+        uuid id PK
+        uuid submission_id FK
+        string status
+        string language
+        string model_version
+        decimal overall_pct
+        bool abstained
+    }
+    AI_SENTENCE {
+        uuid id PK
+        uuid ai_report_id FK
+        int sent_index
+        int char_start
+        int char_end
+        decimal score
+        bool flagged
+    }
+    AUTHORSHIP_REPORT {
+        uuid id PK
+        uuid institution_id FK
+        uuid subject_user_id FK
+        uuid created_by FK
+        decimal prediction_score
+        string priority
+    }
+    AUTHORSHIP_FILE {
+        uuid authorship_report_id FK
+        uuid submission_id FK
+        string role
+    }
+    AUTHORSHIP_FLAG {
+        uuid id PK
+        uuid authorship_report_id FK
+        string kind
+        string severity
+        jsonb detail
+    }
+    WEBHOOK {
+        uuid id PK
+        uuid institution_id FK
+        string url
+        string event_types
+        bool active
+    }
+    WEBHOOK_DELIVERY {
+        uuid id PK
+        uuid webhook_id FK
+        string event_type
+        string status
+        int attempts
+    }
+    API_KEY {
+        uuid id PK
+        uuid institution_id FK
+        string hashed_key
+        string scopes
+    }
+    LTI_REGISTRATION {
+        uuid id PK
+        uuid institution_id FK
+        string platform
+        string client_id
+        string deployment_id
+    }
+    EULA_ACCEPTANCE {
+        uuid id PK
+        uuid user_id FK
+        string version
+        string language
+        timestamp accepted_at
+    }
+    ENROLLMENT {
+        uuid course_id FK
+        uuid user_id FK
+        string role
+    }
+    REPORT_VIEW {
+        uuid id PK
+        uuid report_id FK
+        uuid user_id FK
+        string action
+        timestamp viewed_at
+    }
+    AUDIT_LOG {
+        uuid id PK
+        uuid institution_id FK
+        uuid actor_id FK
+        string action
+        string entity
+        uuid entity_id
+        timestamp at
+    }
+    %% Group / GroupContext (VERIFIED TCA entities used for template exclusion & sharing)
+    GROUP_ENTITY {
+        uuid id PK
+        uuid institution_id FK
+        string name
+        uuid owner_id FK
+    }

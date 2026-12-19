@@ -1,0 +1,34 @@
+flowchart TD
+    A["Student / Instructor / API creates submission<br/>(file, paste, LTI, Clarity, folder)"] --> B{"EULA required?<br/>tenant.require_eula"}
+    B -- "Yes, not accepted" --> B1["Show EULA → accept for user_id"]
+    B1 --> C
+    B -- "No / accepted" --> C["Validate<br/>type allow-list · ≤100 MB · ≤800 pages<br/>file name Unicode"]
+    C -->|fail| E1["Reject with reason code<br/>(e.g. 20-word error, unsupported type)"]
+    C -->|pass| D["Store original file<br/>SHA-256 · object storage · audit event"]
+    D --> E["Extract text + structure map<br/>DOCX/PDF/RTF/TXT/PPTX/ODT/HWP"]
+    E --> E2{"Extractable words ≥ 20?"}
+    E2 -- "No" --> E3["FAIL: 'must contain 20 words or more'<br/>image-only PDF, scanned doc"]
+    E2 -- "Yes" --> F["Normalise text (match view)<br/>keep char-offset map to display view"]
+    F --> G["Count words (language-aware)<br/>store total_words"]
+    G --> H["Extract metadata<br/>author, last modified by, page size,<br/>software, dates, hidden text"]
+    H --> I["Status: processing → COMPLETE<br/>emit SUBMISSION_COMPLETE / webhook / poll"]
+    I --> J{"Assignment report timing"}
+    J -- "At submission" --> K["Enqueue similarity report"]
+    J -- "On due date" --> J1["Hold until due date"]
+    J1 --> K
+    I --> L{"AI report eligible?<br/><100MB · 300–30,000 words<br/>docx/pdf/txt/rtf · supported language"}
+    L -- "No" --> L1["Gray AI indicator (not processed)"]
+    L -- "Yes" --> M["Enqueue AI detection job"]
+    I --> N{"Store in repository?<br/>assignment setting"}
+    N -- "Global / institution" --> O["Fingerprint + add to index<br/>(add_to_index)"]
+    N -- "Do not store" --> P["No index entry"]
+    O --> Q["is_indexed = true"]
+    K --> R["Similarity Worker"]
+    M --> S["AI Worker"]
+    R --> T["Similarity Report revision<br/>status COMPLETE · SIMILARITY_COMPLETE"]
+    S --> U["AI Writing Report<br/>overall %, sentence flags, model version"]
+    T --> V["Viewer URL (60 s) / PDF / UI inbox"]
+    U --> V
+    W["Resubmission / overwrite"] --> X{"Within 24 h cooldown?"}
+    X -- "Yes" --> X1["No new Similarity Report yet"]
+    X -- "No" --> I

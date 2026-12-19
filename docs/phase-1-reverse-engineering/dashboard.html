@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turnitin Phase 1 — Research Dashboard</title>
+<style>
+  :root{--bg:#0b1220;--panel:#111a2e;--panel2:#16223a;--ink:#e8eefc;--muted:#93a3c4;--line:#22304d;--accent:#5aa9ff;--ver:#2ecc8f;--mix:#f5b942;--unk:#ff6b7a;}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.55 system-ui,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#17305e 0,var(--bg) 55%);color:var(--ink)}
+  header{padding:44px 28px 26px;max-width:1280px;margin:0 auto}
+  .kicker{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--accent);font-weight:700}
+  h1{font-size:clamp(28px,4vw,46px);line-height:1.1;margin:10px 0 8px}
+  .sub{color:var(--muted);max-width:880px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;max-width:1280px;margin:8px auto 0;padding:0 28px}
+  .stat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .stat b{display:block;font-size:26px;color:#fff}
+  .stat span{color:var(--muted);font-size:13px}
+  main{max-width:1280px;margin:0 auto;padding:18px 28px 80px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+  nav a{color:var(--ink);text-decoration:none;background:var(--panel);border:1px solid var(--line);padding:7px 12px;border-radius:999px;font-size:13px}
+  nav a:hover{border-color:var(--accent);color:#fff}
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  h2{font-size:24px;margin:34px 0 8px;display:flex;align-items:center;gap:10px}
+  h2 .n{font-size:12px;color:var(--accent);border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+  h3{margin:0 0 4px;font-size:18px}
+  .muted{color:var(--muted)}
+  .tag{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#0c1526;border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--muted)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid transparent;white-space:nowrap}
+  .ver{background:rgba(46,204,143,.14);color:var(--ver);border-color:rgba(46,204,143,.35)}
+  .mix{background:rgba(245,185,66,.14);color:var(--mix);border-color:rgba(245,185,66,.35)}
+  .unk{background:rgba(255,107,122,.14);color:var(--unk);border-color:rgba(255,107,122,.35)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:10px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+  .step{background:#0c1526;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px}
+  .arrow{color:var(--accent);font-weight:700}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+  pre.mermaid{background:#f7f9ff;color:#111;border-radius:12px;padding:16px;overflow:auto;margin:12px 0 0;border:1px solid #dbe3f5}
+  .timeline{display:grid;gap:10px;margin-top:10px}
+  .tl{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:start}
+  .tl .w{font-family:ui-monospace,monospace;color:var(--accent);font-size:13px;padding-top:3px}
+  .bar{height:10px;border-radius:999px;background:linear-gradient(90deg,#3b82f6,#22d3ee);margin:6px 0 2px}
+  .quote{border-left:3px solid var(--accent);padding:6px 14px;color:var(--muted);margin:10px 0}
+  footer{max-width:1280px;margin:0 auto;padding:0 28px 50px;color:var(--muted);font-size:13px}
+  @media print{body{background:#fff;color:#111}.card{box-shadow:none}nav{display:none}pre.mermaid{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Phase 1 · Reverse Engineering &amp; Technical Research</div>
+  <h1>Turnitin — Research Dashboard</h1>
+  <p class="sub">Evidence-backed blueprint for an independent, open-source academic originality platform. Behaviour is separated from inference. Nothing proprietary is invented.</p>
+  <div class="legend">
+    <span><span class="pill ver">VERIFIED</span> official docs · API contract · whitepaper · direct observation</span>
+    <span><span class="pill mix">VERIFIED (vendor / observation)</span> official claim or REA capture, not independently replicated</span>
+    <span><span class="pill unk">UNKNOWN</span> proprietary, not guessed</span>
+  </div>
+</header>
+<div class="stats">
+  <div class="stat"><b>13</b><span>deliverable documents</span></div>
+  <div class="stat"><b>10</b><span>Mermaid diagrams</span></div>
+  <div class="stat"><b>60+</b><span>cited sources</span></div>
+  <div class="stat"><b>155</b><span>REA network transactions captured</span></div>
+  <div class="stat"><b>9</b><span>AI detection languages (Dec 2026)</span></div>
+  <div class="stat"><b>26 wks</b><span>proposed Phase 2 MVP</span></div>
+</div>
+<main>
+  <nav>
+    <a href="#findings">Findings</a><a href="#workflow">Workflows</a><a href="#diagrams">Diagrams</a><a href="#compare">Open-source feasibility</a><a href="#ai">AI detection</a><a href="#roadmap">Phase 2 roadmap</a><a href="#risks">Risks</a>
+  </nav>
+
+  <h2 id="findings"><span class="n">01</span> Verified findings ledger</h2>
+  <div class="card" style="overflow-x:auto">
+    <table><thead><tr><th>Area</th><th>Finding</th><th>Status</th><th>Sources</th></tr></thead><tbody><tr><td><strong>Similarity score formula</strong></td><td>matched words ÷ total document words; exclusions recompute it</td><td><span class="pill ver">VERIFIED</span></td><td>G03, G04, R02</td></tr>
+<tr><td><strong>Match groups</strong></td><td>Not Cited or Quoted · Missing Quotations · Missing Citation · Cited and Quoted</td><td><span class="pill ver">VERIFIED</span></td><td>G01, G05</td></tr>
+<tr><td><strong>Detection basis</strong></td><td>Fingerprint-based fragments + sequences; "phrases with assigned IDs"; internals unpublished</td><td><span class="pill mix">VERIFIED / UNKNOWN</span></td><td>P3, R01, R02</td></tr>
+<tr><td><strong>Repositories</strong></td><td>Internet, publications, submitted works, private institution, Crossref, Crossref posted content</td><td><span class="pill ver">VERIFIED</span></td><td>D12, G55</td></tr>
+<tr><td><strong>Exclusions</strong></td><td>Quotes, bibliography, small matches (default 8 words), specific sources; score recalculated</td><td><span class="pill ver">VERIFIED</span></td><td>G07–G09, D11</td></tr>
+<tr><td><strong>AI writing model</strong></td><td>AIW-1 → AIW-2 transformer; sentence-stride windows; weighted sentence scores; >20% doc threshold</td><td><span class="pill ver">VERIFIED</span></td><td>G38, G39</td></tr>
+<tr><td><strong>AI abstention</strong></td><td>1–19% shows *% with no highlights; gray when not eligible; unified blue highlight since Aug 2026</td><td><span class="pill ver">VERIFIED</span></td><td>G33, G36, G43</td></tr>
+<tr><td><strong>AI eligibility</strong></td><td><100 MB · 300–30,000 words · .docx/.pdf/.txt/.rtf · 9 languages · paraphrase EN only</td><td><span class="pill ver">VERIFIED</span></td><td>G32, G34</td></tr>
+<tr><td><strong>Vendor AI metrics</strong></td><td>AIW-2 doc FPR 0.51% (719,877 pre-2019 human papers); recall 91.18%; GPT-4 76.8%</td><td><span class="pill mix">VERIFIED (vendor)</span></td><td>G38</td></tr>
+<tr><td><strong>Independent evidence</strong></td><td>Paraphrase/translation reduce detector accuracy; false positives harm non-native writers</td><td><span class="pill ver">VERIFIED</span></td><td>R06, R07, R12, R13</td></tr>
+<tr><td><strong>Authorship</strong></td><td>Document metadata fields + flags + dashboard prediction score (cut-off 0.573, model unknown)</td><td><span class="pill mix">VERIFIED / UNKNOWN</span></td><td>G50–G53</td></tr>
+<tr><td><strong>TCA API</strong></td><td>REST, tenant URL, API key, submit → upload → report → viewer URL (60 s) / PDF; signed webhooks, 24 h retry</td><td><span class="pill ver">VERIFIED</span></td><td>D01–D12</td></tr>
+<tr><td><strong>LMS</strong></td><td>LTI 1.3 Advantage Complete; Canvas, Moodle, Blackboard, D2L; Deep Linking, AGS, NRPS</td><td><span class="pill ver">VERIFIED</span></td><td>D02–D04, G80–G85</td></tr>
+<tr><td><strong>Security & privacy</strong></td><td>SOC 2 Type II, encryption, third-party data centres, EU Germany storage option, DPF, GDPR processor, FERPA</td><td><span class="pill ver">VERIFIED</span></td><td>S01</td></tr>
+<tr><td><strong>Public web site (REA)</strong></td><td>jQuery/Bootstrap, OneTrust, GTM, reCAPTCHA, Brightcove, 6sense; 155 network transactions observed</td><td><span class="pill mix">VERIFIED (observation)</span></td><td>E01</td></tr>
+<tr><td><strong>Internal architecture</strong></td><td>DB engines, schema, model weights, thresholds, crawler design, "Panda" service role</td><td><span class="pill unk">UNKNOWN</span></td><td>—</td></tr></tbody></table>
+  </div>
+
+  <h2 id="workflow"><span class="n">02</span> Core workflows at a glance</h2>
+  <div class="grid2">
+    <div class="card"><h3>Similarity report</h3><p class="muted">Behaviour verified; internal algorithm unknown.</p>
+      <div class="flow"><span class="step">Upload</span><span class="arrow">→</span><span class="step">Validate<br/>≤100 MB · ≤800 pp · ≥20 words</span><span class="arrow">→</span><span class="step">Extract text</span><span class="arrow">→</span><span class="step">Fingerprint</span><span class="arrow">→</span><span class="step">Search repositories</span><span class="arrow">→</span><span class="step">Align &amp; rank sources</span><span class="arrow">→</span><span class="step">Exclude &amp; group</span><span class="arrow">→</span><span class="step">Score = matched ÷ total words</span><span class="arrow">→</span><span class="step">Viewer / PDF</span></div>
+    </div>
+    <div class="card"><h3>AI writing report</h3><p class="muted">Verified product logic (whitepaper Aug 2024 + guides).</p>
+      <div class="flow"><span class="step">Eligible?<br/>300–30k words · 9 langs</span><span class="arrow">→</span><span class="step">Language classifier</span><span class="arrow">→</span><span class="step">Sentence windows<br/>~5–10 sent. · stride 1</span><span class="arrow">→</span><span class="step">Transformer score 0–1</span><span class="arrow">→</span><span class="step">Weighted sentence score</span><span class="arrow">→</span><span class="step">&gt;20% doc?<br/>else *%</span><span class="arrow">→</span><span class="step">Blue highlights</span></div>
+    </div>
+    <div class="card"><h3>API flow (TCA)</h3><p class="muted">REST, per-tenant URL, API key, signed webhooks.</p>
+      <div class="flow"><span class="step">features-enabled</span><span class="arrow">→</span><span class="step">EULA</span><span class="arrow">→</span><span class="step">POST /submissions</span><span class="arrow">→</span><span class="step">upload file</span><span class="arrow">→</span><span class="step">SUBMISSION_COMPLETE</span><span class="arrow">→</span><span class="step">PUT /similarity</span><span class="arrow">→</span><span class="step">SIMILARITY_COMPLETE</span><span class="arrow">→</span><span class="step">viewer-url (60 s) / PDF</span></div>
+    </div>
+    <div class="card"><h3>Roles</h3><p class="muted">Verified role names and access from guides + TCA contract.</p>
+      <div class="flow"><span class="step">Student</span><span class="step">TA</span><span class="step">Instructor</span><span class="step">Investigator</span><span class="step">Administrator</span><span class="step">API client</span></div>
+      <p class="muted" style="margin-top:10px">Students see own reports only when enabled. Administrators control features, integrations and API keys. Investigators run Authorship reports (up to 100 prior submissions).</p>
+    </div>
+  </div>
+
+  <h2 id="diagrams"><span class="n">03</span> Architecture &amp; workflow diagrams</h2>
+  <p class="muted">Mermaid source loads from CDN when online. Source files are in <code>diagrams/</code>; combined view in <code>diagrams/ALL_DIAGRAMS.md</code>. Green/blue = verified or standard; yellow = inferred/proposed.</p>
+  <section class="card diagram" id="01-system-architecture">
+  <h3>System Architecture</h3><p class="muted">Overall system architecture: documented channels and behaviour with inferred internal components. <span class="tag">01-system-architecture.mmd</span></p>
+  <pre class="mermaid">flowchart TB
+    subgraph Clients["Clients (VERIFIED channels)"]
+        WUI["Turnitin Web UI&lt;br/&gt;Feedback Studio / Similarity / Clarity"]
+        LMS["LMS via LTI 1.1 / 1.3&lt;br/&gt;Canvas, Moodle, Blackboard, D2L"]
+        INT["TCA API Integrators"]
+        DC["Draft Coach&lt;br/&gt;Google Docs / Word Online"]
+    end
+
+    subgraph Edge["Edge / Identity (INFERRED internals)"]
+        GW["API Gateway + AuthN&lt;br/&gt;SSO, LTI launch, API key, EULA, tenancy"]
+        RL["Rate Limiting / 429"]
+    end
+
+    subgraph Core["Core Services (behaviour VERIFIED, components INFERRED)"]
+        SUB["Submission Service&lt;br/&gt;upload, validate, store, versions"]
+        ASG["Assignment / Course Service&lt;br/&gt;settings, repositories, due dates"]
+        RPT["Report Service&lt;br/&gt;viewer URL, PDF, exports"]
+        ADM["Admin Console&lt;br/&gt;features, API scopes, permissions"]
+        IDXAPI["Index API&lt;br/&gt;is_indexed / add_to_index"]
+    end
+
+    subgraph Async["Async Processing (jobs VERIFIED, queue tech INFERRED)"]
+        Q["Job Queue / Event Bus&lt;br/&gt;priority lane"]
+        EXT["Extract Worker&lt;br/&gt;DOCX/PDF/RTF/TXT/PPTX"]
+        MET["Metadata / Authorship Worker"]
+        FP["Fingerprint Worker&lt;br/&gt;k-gram + winnowing"]
+        SIM["Similarity Worker&lt;br/&gt;search, align, score, group"]
+        AI["AI Detection Worker&lt;br/&gt;AIW-2 family + AIR-1 (GPU)"]
+        PDF["PDF Render Worker"]
+    end
+
+    subgraph Data["Storage (INFERRED engines)"]
+        OS["Object Storage&lt;br/&gt;originals, extracted text, PDFs"]
+        PG["PostgreSQL&lt;br/&gt;tenants, users, submissions, reports, audit"]
+        FIDX["Fingerprint / Search Index&lt;br/&gt;OpenSearch / ClickHouse / GIN"]
+        LSH["MinHash + LSH Bands"]
+        CACHE["Redis&lt;br/&gt;cache + queues"]
+        MODEL["Model Registry&lt;br/&gt;versioned weights + calibration"]
+    end
+
+    subgraph Corpus["Corpus Pipeline (VERIFIED sources, INFERRED design)"]
+        CRAWL["Web Crawler&lt;br/&gt;current + archived pages"]
+        SCHOL["Publication Feeds&lt;br/&gt;journals, Crossref, repositories"]
+        REPO["Student Paper Repository&lt;br/&gt;global + institution-private"]
+        DEDUP["Normalise + Dedupe&lt;br/&gt;boilerplate removal"]
+    end
+
+    subgraph External["Licensed / Internal Services"]
+        VIEW["Cloud Viewer&lt;br/&gt;short-lived URL (60 s), session 1 h"]
+        WH["Webhooks&lt;br/&gt;HMAC signed, retry 24 h"]
+    end
+
+    WUI --&gt; GW
+    LMS --&gt; GW
+    INT --&gt; GW
+    DC --&gt; GW
+    GW --&gt; RL --&gt; SUB
+    GW --&gt; ASG
+    GW --&gt; RPT
+    GW --&gt; ADM
+    GW --&gt; IDXAPI
+
+    SUB --&gt; OS
+    SUB --&gt; PG
+    SUB --&gt; Q
+    ASG --&gt; PG
+    IDXAPI --&gt; FIDX
+    Q --&gt; EXT --&gt; MET --&gt; FP --&gt; SIM --&gt; AI --&gt; PDF
+    EXT --&gt; OS
+    MET --&gt; PG
+    FP --&gt; FIDX
+    FP --&gt; LSH
+    SIM --&gt; FIDX
+    SIM --&gt; LSH
+    SIM --&gt; PG
+    AI --&gt; MODEL
+    AI --&gt; PG
+    PDF --&gt; OS
+    RPT --&gt; VIEW
+    RPT --&gt; OS
+    RPT --&gt; PG
+    SIM --&gt; WH
+    SUB --&gt; WH
+    CRAWL --&gt; DEDUP
+    SCHOL --&gt; DEDUP
+    REPO --&gt; DEDUP
+    DEDUP --&gt; FP
+    DEDUP --&gt; OS
+    PG --&gt; CACHE
+
+    classDef verified fill:#d4edda,stroke:#155724,color:#000
+    classDef inferred fill:#fff3cd,stroke:#856404,color:#000
+    class WUI,LMS,INT,DC,SUB,ASG,RPT,ADM,IDXAPI,Q,EXT,FP,SIM,AI,PDF,VIEW,WH,CRAWL,SCHOL,REPO,OS,FIDX,MODEL verified
+    class GW,RL,MET,PG,LSH,CACHE,DEDUP inferred
+</pre></section>
+<section class="card diagram" id="02-submission-processing-flow">
+  <h3>Submission & Processing Flow</h3><p class="muted">From upload to report: validation, extraction, metadata, indexing, similarity and AI jobs. <span class="tag">02-submission-processing-flow.mmd</span></p>
+  <pre class="mermaid">flowchart TD
+    A["Student / Instructor / API creates submission&lt;br/&gt;(file, paste, LTI, Clarity, folder)"] --&gt; B{"EULA required?&lt;br/&gt;tenant.require_eula"}
+    B -- "Yes, not accepted" --&gt; B1["Show EULA → accept for user_id"]
+    B1 --&gt; C
+    B -- "No / accepted" --&gt; C["Validate&lt;br/&gt;type allow-list · ≤100 MB · ≤800 pages&lt;br/&gt;file name Unicode"]
+    C --&gt;|fail| E1["Reject with reason code&lt;br/&gt;(e.g. 20-word error, unsupported type)"]
+    C --&gt;|pass| D["Store original file&lt;br/&gt;SHA-256 · object storage · audit event"]
+    D --&gt; E["Extract text + structure map&lt;br/&gt;DOCX/PDF/RTF/TXT/PPTX/ODT/HWP"]
+    E --&gt; E2{"Extractable words ≥ 20?"}
+    E2 -- "No" --&gt; E3["FAIL: 'must contain 20 words or more'&lt;br/&gt;image-only PDF, scanned doc"]
+    E2 -- "Yes" --&gt; F["Normalise text (match view)&lt;br/&gt;keep char-offset map to display view"]
+    F --&gt; G["Count words (language-aware)&lt;br/&gt;store total_words"]
+    G --&gt; H["Extract metadata&lt;br/&gt;author, last modified by, page size,&lt;br/&gt;software, dates, hidden text"]
+    H --&gt; I["Status: processing → COMPLETE&lt;br/&gt;emit SUBMISSION_COMPLETE / webhook / poll"]
+    I --&gt; J{"Assignment report timing"}
+    J -- "At submission" --&gt; K["Enqueue similarity report"]
+    J -- "On due date" --&gt; J1["Hold until due date"]
+    J1 --&gt; K
+    I --&gt; L{"AI report eligible?&lt;br/&gt;&lt;100MB · 300–30,000 words&lt;br/&gt;docx/pdf/txt/rtf · supported language"}
+    L -- "No" --&gt; L1["Gray AI indicator (not processed)"]
+    L -- "Yes" --&gt; M["Enqueue AI detection job"]
+    I --&gt; N{"Store in repository?&lt;br/&gt;assignment setting"}
+    N -- "Global / institution" --&gt; O["Fingerprint + add to index&lt;br/&gt;(add_to_index)"]
+    N -- "Do not store" --&gt; P["No index entry"]
+    O --&gt; Q["is_indexed = true"]
+    K --&gt; R["Similarity Worker"]
+    M --&gt; S["AI Worker"]
+    R --&gt; T["Similarity Report revision&lt;br/&gt;status COMPLETE · SIMILARITY_COMPLETE"]
+    S --&gt; U["AI Writing Report&lt;br/&gt;overall %, sentence flags, model version"]
+    T --&gt; V["Viewer URL (60 s) / PDF / UI inbox"]
+    U --&gt; V
+    W["Resubmission / overwrite"] --&gt; X{"Within 24 h cooldown?"}
+    X -- "Yes" --&gt; X1["No new Similarity Report yet"]
+    X -- "No" --&gt; I
+</pre></section>
+<section class="card diagram" id="03-similarity-pipeline">
+  <h3>Similarity Detection Pipeline</h3><p class="muted">Fingerprint → candidate retrieval → verification → ranking → exclusions → score. <span class="tag">03-similarity-pipeline.mmd</span></p>
+  <pre class="mermaid">flowchart LR
+    subgraph Input["Query document"]
+        T["Extracted normalised text&lt;br/&gt;token positions ↔ char offsets"]
+        K["k-gram hashing&lt;br/&gt;(rolling hash, VERIFIED concept 'phrases with IDs')"]
+        W["Winnowing / fingerprint set&lt;br/&gt;(min hash per window) *params UNKNOWN*"]
+        T --&gt; K --&gt; W
+    end
+
+    subgraph Retrieval["Candidate retrieval (INFERRED / standard)"]
+        INV["Inverted fingerprint index&lt;br/&gt;hash → (doc_id, pos)"]
+        MH["MinHash signature + LSH bands"]
+        CAND["Candidate documents"]
+        W --&gt; INV --&gt; CAND
+        W --&gt; MH --&gt; CAND
+    end
+
+    subgraph Repos["Repositories (VERIFIED enum)"]
+        R1["INTERNET"]
+        R2["PUBLICATION"]
+        R3["SUBMITTED_WORK"]
+        R4["PRIVATE (institution)"]
+        R5["CROSSREF / POSTED_CONTENT"]
+    end
+    R1 &amp; R2 &amp; R3 &amp; R4 &amp; R5 --&gt; INV
+
+    subgraph Verify["Verification &amp; match building (INFERRED)"]
+        ALIGN["Position mapping + merge contiguous spans&lt;br/&gt;gap tolerance · optional local alignment"]
+        MATCH["Match objects&lt;br/&gt;{query span, source span, words, exactness}"]
+        RANK["Best-source ranking&lt;br/&gt;publication &gt; internet · newer crawl wins (VERIFIED tie-breaks)"]
+        CAND --&gt; ALIGN --&gt; MATCH --&gt; RANK
+    end
+
+    subgraph Post["Report post-processing (VERIFIED behaviour)"]
+        EXC["Exclusions&lt;br/&gt;quotes · bibliography · small matches (&lt;8 words default)&lt;br/&gt;specific sources · auto-excludes / self-match scope"]
+        GRP["Match groups&lt;br/&gt;Not Cited/Quoted · Missing Quotations&lt;br/&gt;Missing Citation · Cited &amp; Quoted"]
+        SCORE["Score = matched words ÷ total words × 100&lt;br/&gt;recomputed after exclusions"]
+        REV["Report revision stored&lt;br/&gt;viewer.json + PDF"]
+        RANK --&gt; EXC --&gt; GRP --&gt; SCORE --&gt; REV
+    end
+
+    subgraph Corpus["Corpus ingestion (INFERRED design)"]
+        F["Web / publications / papers"] --&gt; BOIL["Boilerplate removal · language ID · dedupe"] --&gt; K2["Fingerprint"] --&gt; IDX2["Index + LSH"]
+        IDX2 --&gt; INV
+    end
+</pre></section>
+<section class="card diagram" id="04-ai-detection-pipeline">
+  <h3>AI Detection Pipeline</h3><p class="muted">Verified product logic for AIW-2 family scoring, 20% threshold, abstention and AIR-1. <span class="tag">04-ai-detection-pipeline.mmd</span></p>
+  <pre class="mermaid">flowchart TD
+    A["Submission text"] --&gt; B{"Eligible?&lt;br/&gt;&lt;100 MB · .docx/.pdf/.txt/.rtf&lt;br/&gt;300–30,000 words"}
+    B -- "No" --&gt; B1["Not processed · gray indicator"]
+    B -- "Yes" --&gt; C["Language classifier&lt;br/&gt;language with largest share of text (VERIFIED)"]
+    C --&gt; D{"Supported language?&lt;br/&gt;EN, ES, JA, AR, DE, NL, TR, FR, EL"}
+    D -- "No" --&gt; B1
+    D -- "Yes" --&gt; E["Select AIW model for language&lt;br/&gt;(language-specific tokenizer + splitter)"]
+    E --&gt; F["Extract qualifying prose sentences&lt;br/&gt;(exclude title pages, references, short fragments)"]
+    F --&gt; G["Build overlapping segment windows&lt;br/&gt;~few hundred words / 5–10 sentences&lt;br/&gt;stride = 1 sentence (VERIFIED description)"]
+    G --&gt; H["Transformer classifier (AIW-2 family)&lt;br/&gt;window score p(AI) ∈ [0,1]"]
+    H --&gt; I["Sentence score = weighted average&lt;br/&gt;of all windows containing the sentence"]
+    I --&gt; J{"Sentence score &gt; threshold?&lt;br/&gt;(threshold value UNKNOWN, per model)"}
+    J -- "Yes" --&gt; K["Sentence flagged AI-generated"]
+    J -- "No" --&gt; L["Sentence not flagged"]
+    K --&gt; M{"Document share of flagged&lt;br/&gt;sentences &gt; 20%?"}
+    M -- "No (1–19%)" --&gt; N["Abstain: show '*%' only&lt;br/&gt;no percentage, no highlights (VERIFIED)"]
+    M -- "Yes (≥20%)" --&gt; O["Overall AI % displayed&lt;br/&gt;blue sentence highlights"]
+    M -- "0%" --&gt; O0["0% displayed (no AI detected)"]
+    O --&gt; P{"English &amp;&amp; paraphrase&lt;br/&gt;detection licensed?"}
+    P -- "Yes" --&gt; Q["AIR-1 on AI-flagged sentences&lt;br/&gt;tags AI-generated + AI-paraphrased"]
+    P -- "No" --&gt; R
+    Q --&gt; S{"Before 4 Aug 2026 report?"}
+    S -- "Legacy report" --&gt; S1["Blue = AI only&lt;br/&gt;Purple = AI + paraphrased"]
+    S -- "Current report" --&gt; S2["Single blue highlight&lt;br/&gt;'AI-generated' (unified)"]
+    R["Report stored with model version,&lt;br/&gt;language, created_at, limitations"]
+    S1 --&gt; R
+    S2 --&gt; R
+    R --&gt; U["AI report UI + PDF export&lt;br/&gt;independent of Similarity Report"]
+
+    subgraph Legend["Certainty"]
+        V["VERIFIED: eligibility, languages, windowing, weighted averaging,&lt;br/&gt;20% cutoff, *% abstention, model names, unified highlight, English-only paraphrase"]
+        X["UNKNOWN: model size, weights, training corpora, thresholds,&lt;br/&gt;qualifying-sentence algorithm, paraphrase signature"]
+    end
+</pre></section>
+<section class="card diagram" id="05-database-erd">
+  <h3>Database ERD (Proposed)</h3><p class="muted">Proposed schema for our open-source platform (INFERRED, not Turnitin internal). <span class="tag">05-database-erd.mmd</span></p>
+  <pre class="mermaid">erDiagram
+    %% PROPOSED schema for our open-source platform (INFERRED).
+    %% Not Turnitin's schema (UNKNOWN). Entities reflect documented TCA concepts.
+    INSTITUTION ||--o{ USER : has
+    INSTITUTION ||--o{ COURSE : owns
+    INSTITUTION ||--o{ API_KEY : issues
+    INSTITUTION ||--o{ LTI_REGISTRATION : configures
+    INSTITUTION ||--o{ WEBHOOK : registers
+    INSTITUTION ||--o{ AUDIT_LOG : records
+
+    USER ||--o{ EULA_ACCEPTANCE : accepts
+    USER ||--o{ ENROLLMENT : has
+    COURSE ||--o{ ENROLLMENT : includes
+    COURSE ||--o{ ASSIGNMENT : contains
+
+    ASSIGNMENT ||--o{ SUBMISSION : receives
+    USER ||--o{ SUBMISSION : submits
+    SUBMISSION ||--o{ SUBMISSION_VERSION : versions
+    SUBMISSION ||--o{ METADATA_EXTRACTION : yields
+    SUBMISSION ||--o{ PROCESS_EVENT : captures_optional
+    SUBMISSION ||--o{ REPORT : generates
+    SUBMISSION ||--o{ AI_REPORT : produces
+
+    REPORT ||--|| REPORT_SCORE : has
+    REPORT ||--o{ MATCH : contains
+    MATCH }o--|| SOURCE : references
+    REPORT ||--o{ REPORT_VIEW : audited_by
+
+    AI_REPORT ||--o{ AI_SENTENCE : scores
+
+    INSTITUTION ||--o{ AUTHORSHIP_REPORT : requests
+    AUTHORSHIP_REPORT ||--o{ AUTHORSHIP_FILE : compares
+    AUTHORSHIP_REPORT ||--o{ AUTHORSHIP_FLAG : lists
+    AUTHORSHIP_FILE }o--|| SUBMISSION : references
+
+    WEBHOOK ||--o{ WEBHOOK_DELIVERY : delivers
+
+    INSTITUTION {
+        uuid id PK
+        string name
+        string plan
+        string data_region
+        int retention_days
+    }
+    USER {
+        uuid id PK
+        uuid institution_id FK
+        string external_id
+        string email
+        string role
+        string locale
+    }
+    COURSE {
+        uuid id PK
+        uuid institution_id FK
+        string name
+        string lms_context_id
+    }
+    ASSIGNMENT {
+        uuid id PK
+        uuid course_id FK
+        string title
+        string type
+        jsonb settings
+        timestamp due_at
+    }
+    SUBMISSION {
+        uuid id PK
+        uuid assignment_id FK
+        uuid student_id FK
+        string title
+        string status
+        int words_total
+        string language
+        string sha256
+        string text_object_key
+        int version
+        timestamp deleted_at
+    }
+    SUBMISSION_VERSION {
+        uuid id PK
+        uuid submission_id FK
+        int version
+        string sha256
+        int words_total
+    }
+    METADATA_EXTRACTION {
+        uuid submission_id FK
+        string author
+        string last_modified_by
+        string page_size
+        string software
+        bool hidden_text
+        string spelling_variant
+        jsonb raw
+    }
+    PROCESS_EVENT {
+        uuid id PK
+        uuid submission_id FK
+        string kind
+        int offset_ms
+        jsonb payload
+    }
+    REPORT {
+        uuid id PK
+        uuid submission_id FK
+        string kind
+        string status
+        int revision
+        jsonb settings
+        bool priority
+    }
+    REPORT_SCORE {
+        uuid report_id FK
+        decimal overall_pct
+        int matched_words
+        int total_words
+        jsonb groups
+        jsonb exclusions
+    }
+    MATCH {
+        uuid id PK
+        uuid report_id FK
+        int query_start
+        int query_end
+        int matched_words
+        string group_label
+        uuid source_id FK
+        int source_start
+        int source_end
+        decimal score
+    }
+    SOURCE {
+        uuid id PK
+        string repository
+        string external_id
+        string url
+        string title
+        timestamp crawled_at
+        string content_hash
+        decimal quality_weight
+    }
+    AI_REPORT {
+        uuid id PK
+        uuid submission_id FK
+        string status
+        string language
+        string model_version
+        decimal overall_pct
+        bool abstained
+    }
+    AI_SENTENCE {
+        uuid id PK
+        uuid ai_report_id FK
+        int sent_index
+        int char_start
+        int char_end
+        decimal score
+        bool flagged
+    }
+    AUTHORSHIP_REPORT {
+        uuid id PK
+        uuid institution_id FK
+        uuid subject_user_id FK
+        uuid created_by FK
+        decimal prediction_score
+        string priority
+    }
+    AUTHORSHIP_FILE {
+        uuid authorship_report_id FK
+        uuid submission_id FK
+        string role
+    }
+    AUTHORSHIP_FLAG {
+        uuid id PK
+        uuid authorship_report_id FK
+        string kind
+        string severity
+        jsonb detail
+    }
+    WEBHOOK {
+        uuid id PK
+        uuid institution_id FK
+        string url
+        string event_types
+        bool active
+    }
+    WEBHOOK_DELIVERY {
+        uuid id PK
+        uuid webhook_id FK
+        string event_type
+        string status
+        int attempts
+    }
+    API_KEY {
+        uuid id PK
+        uuid institution_id FK
+        string hashed_key
+        string scopes
+    }
+    LTI_REGISTRATION {
+        uuid id PK
+        uuid institution_id FK
+        string platform
+        string client_id
+        string deployment_id
+    }
+    EULA_ACCEPTANCE {
+        uuid id PK
+        uuid user_id FK
+        string version
+        string language
+        timestamp accepted_at
+    }
+    ENROLLMENT {
+        uuid course_id FK
+        uuid user_id FK
+        string role
+    }
+    REPORT_VIEW {
+        uuid id PK
+        uuid report_id FK
+        uuid user_id FK
+        string action
+        timestamp viewed_at
+    }
+    AUDIT_LOG {
+        uuid id PK
+        uuid institution_id FK
+        uuid actor_id FK
+        string action
+        string entity
+        uuid entity_id
+        timestamp at
+    }
+    %% Group / GroupContext (VERIFIED TCA entities used for template exclusion &amp; sharing)
+    GROUP_ENTITY {
+        uuid id PK
+        uuid institution_id FK
+        string name
+        uuid owner_id FK
+    }
+</pre></section>
+<section class="card diagram" id="06-roles-permissions">
+  <h3>Roles & Permissions</h3><p class="muted">Documented roles and access to protected objects. <span class="tag">06-roles-permissions.mmd</span></p>
+  <pre class="mermaid">flowchart TB
+    subgraph Institution["Institution tenant (VERIFIED roles, INFERRED RBAC detail)"]
+        ADMIN["Administrator&lt;br/&gt;account settings · features · API keys&lt;br/&gt;translated matching · original settings"]
+        INV["Investigator (Authorship)&lt;br/&gt;run Authorship Reports · dashboard&lt;br/&gt;up to 100 prior submissions"]
+        INST["Instructor&lt;br/&gt;create classes/assignments · repos &amp; exclusions&lt;br/&gt;view all reports · grade · extensions&lt;br/&gt;submit on behalf · resync grades"]
+        TA["Teaching Assistant (educator role)&lt;br/&gt;grading &amp; feedback per assignment"]
+        STU["Student (Learner)&lt;br/&gt;submit · view own report if enabled&lt;br/&gt;view feedback after release date"]
+        API["API client (integration scope)&lt;br/&gt;acts for user_id · role enum&lt;br/&gt;INSTRUCTOR/LEARNER/EDITOR/USER/APPLICANT/ADMIN/UNDEFINED"]
+        VIEWER["Viewer permission presets&lt;br/&gt;may_view_submission_full_source&lt;br/&gt;may_view_document_details_panel"]
+    end
+
+    subgraph Objects["Protected objects"]
+        O1["Own submission"]
+        O2["Course submissions"]
+        O3["Similarity report"]
+        O4["AI writing report"]
+        O5["Document details / metadata"]
+        O6["Authorship report"]
+        O7["Institution settings &amp; API keys"]
+        O8["Audit log"]
+    end
+
+    STU --&gt;|"read/write"| O1
+    STU --&gt;|"read if enabled"| O3
+    STU --&gt;|"read if enabled"| O4
+    TA --&gt;|"read/grade"| O2
+    TA --&gt;|"read"| O3
+    INST --&gt;|"read/grade"| O2
+    INST --&gt;|"read/filter/export"| O3
+    INST --&gt;|"read"| O4
+    INST --&gt;|"read if enabled"| O5
+    INST --&gt;|"view"| O8
+    INV --&gt;|"create/read"| O6
+    INV --&gt;|"read"| O5
+    ADMIN --&gt;|"manage"| O7
+    ADMIN --&gt;|"read"| O8
+    API --&gt;|"scoped via viewer_permissions"| O3
+    VIEWER --&gt;|"gates"| O3
+    VIEWER --&gt;|"gates"| O5
+
+    classDef role fill:#e7f1ff,stroke:#084298,color:#000
+    classDef obj fill:#f8f9fa,stroke:#6c757d,color:#000
+    class ADMIN,INV,INST,TA,STU,API,VIEWER role
+    class O1,O2,O3,O4,O5,O6,O7,O8 obj
+</pre></section>
+<section class="card diagram" id="07-api-integration-architecture">
+  <h3>API & Integration Architecture</h3><p class="muted">TCA REST flow, webhooks, LTI 1.3 and proposed open-source endpoints. <span class="tag">07-api-integration-architecture.mmd</span></p>
+  <pre class="mermaid">flowchart LR
+    subgraph LMS["LMS / Platform (VERIFIED)"]
+        L1["Canvas · Moodle · Blackboard · D2L"]
+        L2["Moodle Direct V2 plugin&lt;br/&gt;plagiarism_turnitin plugin"]
+        L3["LTI 1.3 Advantage Complete&lt;br/&gt;OIDC launch · Deep Linking 2.0&lt;br/&gt;NRPS roster · AGS grades"]
+    end
+
+    subgraph Integrator["Third-party Integrator"]
+        I1["Partner system&lt;br/&gt;X-Turnitin-Integration-Name&lt;br/&gt;X-Turnitin-Integration-Version"]
+        I2["API key (integration scope)&lt;br/&gt;created in Admin Console"]
+        I3["Webhook receiver&lt;br/&gt;verify HMAC signing_secret"]
+    end
+
+    subgraph TCA["Turnitin Core API (VERIFIED)"]
+        T1["https://{tenantName}.turnitin.com/api/v1"]
+        T2["Features · EULA · Submission · Index&lt;br/&gt;Similarity · Webhook · Groups"]
+        T3["Rate limiting (HTTP 429)"]
+    end
+
+    subgraph Reports["Report delivery (VERIFIED)"]
+        CV["Cloud Viewer&lt;br/&gt;viewer-url valid 60 s · session 1 h"]
+        PDFR["PDF generation&lt;br/&gt;POST similarity/pdf → poll → GET"]
+        WH["Webhooks&lt;br/&gt;SUBMISSION_COMPLETE&lt;br/&gt;SIMILARITY_COMPLETE&lt;br/&gt;SIMILARITY_UPDATED&lt;br/&gt;retry up to 24 h"]
+    end
+
+    subgraph Core["Turnitin Backend (INFERRED)"]
+        SUB["Submission store + index"]
+        SIM["Similarity engine"]
+        AI["AI engine (license)"]
+    end
+
+    L1 --&gt; L3
+    L2 --&gt; T1
+    I1 --&gt; T1
+    I2 --&gt; I1
+    T1 --&gt; T2 --&gt; T3
+    T2 --&gt; SUB
+    SUB --&gt; SIM
+    SUB --&gt; AI
+    SIM --&gt; WH --&gt; I3
+    T2 --&gt; CV
+    T2 --&gt; PDFR
+
+    subgraph OurAlt["Our alternative (INFERRED design)"]
+        A1["OpenAPI 3.1 REST v1"]
+        A2["HMAC webhooks + event log + replay"]
+        A3["LTI 1.3 via ltijs / pylti1p3"]
+        A4["Signed single-use viewer JWT"]
+        A5["GB: PDF + JSON + CSV bulk export"]
+    end
+    Integrator -.-&gt;|"same documented flow"| A1
+    LMS -.-&gt;|"LTI 1.3"| A3
+    A1 --&gt; A2
+    A1 --&gt; A4
+    A1 --&gt; A5
+</pre></section>
+<section class="card diagram" id="08-report-generation-workflow">
+  <h3>Report Generation Workflow</h3><p class="muted">Sequence of API calls, jobs, viewer sessions, filters and PDF export. <span class="tag">08-report-generation-workflow.mmd</span></p>
+  <pre class="mermaid">sequenceDiagram
+    autonumber
+    actor U as Student / Instructor / Integrator
+    participant API as API / UI
+    participant SUB as Submission Service
+    participant Q as Job Queue
+    participant SIM as Similarity Worker
+    participant AI as AI Worker
+    participant DB as PostgreSQL + Object Store
+    participant V as Cloud Viewer
+    participant WH as Webhook Dispatcher
+
+    U-&gt;&gt;API: Create submission (metadata, EULA)
+    API-&gt;&gt;SUB: POST /submissions
+    SUB-&gt;&gt;DB: store submission record (PENDING)
+    API--&gt;&gt;U: submission id
+
+    U-&gt;&gt;API: Upload file
+    API-&gt;&gt;SUB: upload
+    SUB-&gt;&gt;DB: store original (SHA-256)
+    SUB-&gt;&gt;Q: enqueue extract
+    Q-&gt;&gt;SUB: extract text + metadata + word count
+    SUB-&gt;&gt;DB: status COMPLETE, store extracted text
+    SUB-&gt;&gt;WH: SUBMISSION_COMPLETE
+    WH--&gt;&gt;U: webhook (or integrator polls)
+
+    U-&gt;&gt;API: PUT /submissions/{id}/similarity&lt;br/&gt;{search_repositories, exclusions, priority}
+    API-&gt;&gt;SUB: request report
+    SUB-&gt;&gt;Q: enqueue similarity job (priority lane optional)
+    Q-&gt;&gt;SIM: fingerprint + retrieve + align
+    SIM-&gt;&gt;DB: matches, sources, score, groups
+    SIM-&gt;&gt;WH: SIMILARITY_COMPLETE
+    WH--&gt;&gt;U: webhook
+
+    opt AI report licensed and eligible
+        SUB-&gt;&gt;Q: enqueue AI job
+        Q-&gt;&gt;AI: windows → scores → threshold
+        AI-&gt;&gt;DB: AI report (overall %, sentence flags, model version)
+        AI-&gt;&gt;WH: AI report ready (UI indicator)
+    end
+
+    U-&gt;&gt;API: POST /submissions/{id}/viewer-url
+    API-&gt;&gt;V: signed URL (valid 60 s)
+    V--&gt;&gt;U: viewer session (1 h timeout)
+    U-&gt;&gt;V: review highlights, source cards, filters
+    V-&gt;&gt;DB: save filter state → new report revision (recompute %)
+
+    U-&gt;&gt;API: POST /submissions/{id}/similarity/pdf
+    API-&gt;&gt;Q: enqueue PDF render
+    Q-&gt;&gt;DB: PDF stored
+    API--&gt;&gt;U: pdf_id → GET download
+
+    Note over U,V: UI: Download PDF from Share menu&lt;br/&gt;snapshot of visible layers + source list page
+    Note over V,DB: Filter change → SIMILARITY_UPDATED&lt;br/&gt;non-destructive recompute from stored matches
+</pre></section>
+<section class="card diagram" id="09-end-to-end-data-flow">
+  <h3>End-to-End Data Flow</h3><p class="muted">Corpus ingestion plus submission data flow through analysis to delivery and governance. <span class="tag">09-end-to-end-data-flow.mmd</span></p>
+  <pre class="mermaid">flowchart TB
+    subgraph Sources["External content sources"]
+        WEB["Web pages&lt;br/&gt;current + archived&lt;br/&gt;crawler · 176 languages claimed"]
+        PUB["Publications&lt;br/&gt;journals · Crossref · repositories"]
+        STU["Student papers&lt;br/&gt;global repository + institution private"]
+    end
+
+    subgraph Ingest["Ingestion"]
+        NORM["normalise · language ID · dedupe&lt;br/&gt;boilerplate removal"]
+        FP0["fingerprint corpus docs"]
+        IDX0["corpus index + LSH"]
+    end
+
+    subgraph Submit["Submission data flow"]
+        UP["Original file&lt;br/&gt;(object store, immutable)"]
+        TXT["Extracted text + structure map&lt;br/&gt;(object store)"]
+        META["Document metadata&lt;br/&gt;(PostgreSQL)"]
+        WORDS["Word count + language"]
+        FPD["Submission fingerprint"]
+    end
+
+    subgraph Analysis["Analysis"]
+        SM["Similarity: candidates → matches →&lt;br/&gt;rank → exclude → group → score"]
+        AIM["AI detection: language → windows →&lt;br/&gt;scores → threshold → abstain/flag"]
+        AUM["Authorship: metadata flags +&lt;br/&gt;cross-submission comparison"]
+    end
+
+    subgraph Output["Reports &amp; delivery"]
+        REP["Similarity report revision&lt;br/&gt;(matches, sources, score, filters)"]
+        AIR["AI writing report&lt;br/&gt;(overall %, sentence flags, model)"]
+        AUR["Authorship report"]
+        VIEW["Viewer (HTML) · PDF · JSON/CSV"]
+        WH2["Webhooks + LTI gradebook"]
+        AUD["Audit log: views, exports, decisions"]
+    end
+
+    subgraph Governance["Governance (INFERRED design)"]
+        CONSENT["Institution consent + student opt-in/out&lt;br/&gt;'do not store' setting"]
+        RET["Retention &amp; residency&lt;br/&gt;per-tenant KMS, deletion tombstones"]
+        MODELG["Model registry + versioning&lt;br/&gt;calibration + bias reports"]
+    end
+
+    WEB &amp; PUB &amp; STU --&gt; NORM --&gt; FP0 --&gt; IDX0
+    CONSENT -.-&gt; STU
+
+    UP --&gt; TXT --&gt; WORDS --&gt; FPD
+    TXT --&gt; SM
+    FPD --&gt; SM
+    IDX0 --&gt; SM
+    UP --&gt; META --&gt; AUM
+    TXT --&gt; AIM
+    AIM --&gt; MODELG
+    STU -.-&gt; AUM
+
+    SM --&gt; REP --&gt; VIEW
+    AIM --&gt; AIR --&gt; VIEW
+    AUM --&gt; AUR --&gt; VIEW
+    REP --&gt; WH2
+    AIR --&gt; AUD
+    VIEW --&gt; AUD
+    RET -.-&gt; UP
+    RET -.-&gt; TXT
+    RET -.-&gt; REP
+    RET -.-&gt; AIR
+
+    classDef v fill:#d4edda,stroke:#155724,color:#000
+    classDef i fill:#fff3cd,stroke:#856404,color:#000
+    class WEB,PUB,STU,UP,TXT,REP,AIR,AUR,VIEW,WH2,CONSENT,SM,AIM,AUM v
+    class NORM,FP0,IDX0,WORDS,FPD,META,RET,MODELG,AUD i
+</pre></section>
+<section class="card diagram" id="10-phase2-proposed-architecture">
+  <h3>Phase 2 Proposed Architecture</h3><p class="muted">Recommended modular monolith, workers, stores for our alternative. <span class="tag">10-phase2-proposed-architecture.mmd</span></p>
+  <pre class="mermaid">flowchart TB
+    subgraph Clients2["Clients"]
+        WEBAPP["Instructor / Student Web App&lt;br/&gt;React or Vue SPA"]
+        LTI["LMS via LTI 1.3&lt;br/&gt;Deep Linking · NRPS · AGS"]
+        APIC["API clients (OpenAPI 3.1)"]
+        ADDIN["Draft add-in (later)"]
+    end
+
+    subgraph Edge2["Edge"]
+        GW2["API Gateway&lt;br/&gt;TLS · rate limit · authn (OIDC/SSO)&lt;br/&gt;API keys · tenant resolution"]
+    end
+
+    subgraph App["Application services (modular monolith first)"]
+        IAM["Identity · RBAC · tenancy · EULA"]
+        ASG2["Assignments · courses · settings · repositories"]
+        SUB2["Submissions · upload · versions · status"]
+        RPT2["Reports · viewer.json · filters · export"]
+        AI2["AI report service · model registry · abstention"]
+        AUTH2["Authorship · metadata · rule flags"]
+        ADM2["Admin · API keys · webhooks · audit log"]
+        LTI2["LTI 1.3 adapter"]
+    end
+
+    subgraph Workers2["Workers (idempotent jobs)"]
+        EX2["Extract · metadata"]
+        FP2["Fingerprint · index"]
+        SIM2["Similarity · align · rank"]
+        AIW["AI inference (GPU)"]
+        PDF2["PDF render (headless Chromium)"]
+        CORP["Corpus connectors + crawl"]
+    end
+
+    subgraph Stores2["Stores"]
+        PG2["PostgreSQL&lt;br/&gt;system of record"]
+        OBJ["S3-compatible object storage&lt;br/&gt;originals · text · structure · PDFs"]
+        OS2["OpenSearch / ClickHouse&lt;br/&gt;fingerprint postings + metadata"]
+        LSH2["LSH bands (Redis PG / dedicated)"]
+        REDIS["Redis&lt;br/&gt;cache · queues · locks"]
+        MLF["Model artefacts&lt;br/&gt;hashed, versioned"]
+    end
+
+    subgraph Ops["Operations &amp; compliance"]
+        OBS["Metrics · logs · traces"]
+        AUD2["Append-only audit log"]
+        SEC["Secrets manager · KMS per tenant"]
+        BACK["Backups · DR · retention jobs"]
+    end
+
+    WEBAPP --&gt; GW2
+    LTI --&gt; LTI2 --&gt; GW2
+    APIC --&gt; GW2
+    ADDIN --&gt; GW2
+    GW2 --&gt; IAM &amp; ASG2 &amp; SUB2 &amp; RPT2 &amp; AI2 &amp; AUTH2 &amp; ADM2
+    SUB2 --&gt; OBJ &amp; PG2 &amp; REDIS
+    SUB2 --&gt; Workers2
+    EX2 --&gt; OBJ &amp; PG2
+    FP2 --&gt; OS2 &amp; LSH2 &amp; OBJ
+    SIM2 --&gt; OS2 &amp; LSH2 &amp; PG2
+    AIW --&gt; MLF &amp; PG2
+    PDF2 --&gt; OBJ
+    CORP --&gt; OBJ &amp; OS2 &amp; LSH2
+    RPT2 --&gt; OBJ &amp; PG2
+    ASG2 --&gt; PG2
+    IAM --&gt; PG2
+    ADM2 --&gt; PG2
+    AI2 --&gt; MLF
+    AUTH2 --&gt; PG2
+    REDIS --&gt; Workers2
+    App --&gt; OBS &amp; AUD2 &amp; SEC &amp; BACK
+
+    classDef phase1 fill:#d4edda,stroke:#155724,color:#000
+    classDef phase2 fill:#fff3cd,stroke:#856404,color:#000
+    class WEBAPP,LTI,APIC,GW2,IAM,ASG2,SUB2,RPT2,ADM2,LTI2,EX2,FP2,SIM2,PDF2,PG2,OBJ,OS2,REDIS,OBS,AUD2,SEC,BACK phase1
+    class ADDIN,AI2,AUTH2,AIW,CORP,LSH2,MLF phase2
+</pre></section>
+
+  <h2 id="compare"><span class="n">04</span> Open-source feasibility</h2>
+  <div class="card" style="overflow-x:auto">
+    <table><thead><tr><th>Capability</th><th>Feasibility</th><th>Open-source approach</th></tr></thead><tbody><tr><td>Text extraction (DOCX/PDF/TXT/RTF/PPTX)</td><td><span class="pill ver">High</span></td><td>Apache Tika, python-docx, PyMuPDF, LibreOffice headless</td></tr>
+<tr><td>Exact + fuzzy fingerprint matching</td><td><span class="pill ver">High</span></td><td>k-gram rolling hash + winnowing + inverted index</td></tr>
+<tr><td>Candidate retrieval at scale</td><td><span class="pill ver">High</span></td><td>MinHash + LSH (datasketch/textreuse) or OpenSearch</td></tr>
+<tr><td>Web-scale corpus</td><td><span class="pill unk">Low</span></td><td>Bounded open corpora at launch (OpenAlex, Crossref, CORE, arXiv, Wikimedia, Common Crawl subset)</td></tr>
+<tr><td>Similarity score, match groups, exclusions</td><td><span class="pill ver">High</span></td><td>Deterministic rules on stored matches; recompute on filter change</td></tr>
+<tr><td>Report viewer + PDF + structured exports</td><td><span class="pill ver">High</span></td><td>SPA highlight viewer + Playwright/WeasyPrint PDF + JSON/CSV</td></tr>
+<tr><td>AI writing detection</td><td><span class="pill mix">Medium-Low</span></td><td>Open classifiers/zero-shot detectors; calibrated thresholds and abstention</td></tr>
+<tr><td>AI paraphrase detection</td><td><span class="pill unk">Low-Medium</span></td><td>Research track; label as beta; English first</td></tr>
+<tr><td>Document metadata & authorship flags</td><td><span class="pill ver">High</span></td><td>DOCX/PDF metadata, track changes, hidden text, fonts, page size</td></tr>
+<tr><td>API, webhooks, RBAC, multi-tenancy</td><td><span class="pill ver">High</span></td><td>OpenAPI 3.1, HMAC webhooks, OIDC/SSO, row-level tenancy</td></tr>
+<tr><td>LTI 1.3 / LMS</td><td><span class="pill ver">High</span></td><td>ltijs / pylti1p3 with Deep Linking, AGS, NRPS</td></tr>
+<tr><td>SOC 2 / compliance</td><td><span class="pill mix">Medium</span></td><td>Programme work: logging, access control, policies, audit</td></tr></tbody></table>
+  </div>
+
+  <h2 id="ai"><span class="n">05</span> AI detection: verified numbers vs. real-world caution</h2>
+  <div class="grid2">
+    <div class="card"><h3>Vendor-reported (Turnitin whitepaper, Aug 2024)</h3>
+      <table><tbody>
+        <tr><td>Document FPR (AIW-2) on 719,877 pre-2019 human papers</td><td><strong>0.51%</strong></td></tr>
+        <tr><td>Sentence FPR</td><td><strong>0.33%</strong></td></tr>
+        <tr><td>Document recall, mixed set (2,970 docs)</td><td><strong>91.18%</strong></td></tr>
+        <tr><td>Document recall, AI + AI-paraphrased (1,768 docs)</td><td><strong>78.34%</strong></td></tr>
+        <tr><td>GPT-4 document recall</td><td><strong>76.8%</strong></td></tr>
+        <tr><td>L2 English FPR / L1 FPR</td><td><strong>0.86% / 0.87%</strong></td></tr>
+      </tbody></table>
+    </div>
+    <div class="card"><h3>Independent research &amp; product cautions</h3>
+      <ul>
+        <li>Weber-Wulff et al. (2023): paraphrase/rewrite sharply lowers detection; 6/14 tools produced false positives on human text; Turnitin 0% FP in that sample.</li>
+        <li>PARAPHRASUS (2025): paraphrase detectors are over-confident; paraphrase detection remains hard.</li>
+        <li>False-positive harm falls disproportionately on non-native writers and distinctive styles.</li>
+        <li>Turnitin product: "may not always be accurate… should not be used as the sole basis for adverse actions".</li>
+        <li>Below 20% the product shows <code>*%</code> with no highlights; paraphrase detection is English-only.</li>
+      </ul>
+      <div class="quote">A detector estimates statistical style patterns. It cannot prove who wrote a text.</div>
+    </div>
+  </div>
+
+  <h2 id="roadmap"><span class="n">06</span> Proposed Phase 2 roadmap</h2>
+  <div class="card">
+    <div class="timeline">
+      <div class="tl"><div class="w">W1–3 · M0</div><div><strong>Foundations</strong> — repo, CI, dev stack, ADRs, OpenAPI draft, data model, threat model<div class="bar" style="width:12%"></div></div></div>
+      <div class="tl"><div class="w">W3–7 · M1</div><div><strong>Ingestion &amp; extraction</strong> — upload, object storage, extractors, offset map, word count, metadata<div class="bar" style="width:27%"></div></div></div>
+      <div class="tl"><div class="w">W6–12 · M2</div><div><strong>Similarity engine</strong> — fingerprinting, index, LSH, alignment, ranking, exclusions, groups, scoring<div class="bar" style="width:46%"></div></div></div>
+      <div class="tl"><div class="w">W12–15 · M3</div><div><strong>Report viewer &amp; export</strong> — highlight viewer, source cards, filters with delta, PDF, JSON/CSV<div class="bar" style="width:58%"></div></div></div>
+      <div class="tl"><div class="w">W3–15 · M4</div><div><strong>Auth, tenancy, RBAC, API, webhooks, audit</strong><div class="bar" style="width:58%"></div></div></div>
+      <div class="tl"><div class="w">W15–18 · M5</div><div><strong>LTI 1.3 &amp; LMS</strong> — Deep Linking, launch, NRPS, AGS grade passback<div class="bar" style="width:69%"></div></div></div>
+      <div class="tl"><div class="w">W5–24 · M6</div><div><strong>AI writing signal</strong> — datasets, calibration, abstention, model cards, bias tests (research + MVP)<div class="bar" style="width:92%"></div></div></div>
+      <div class="tl"><div class="w">W15–19 · M7</div><div><strong>Authorship &amp; investigation</strong> — metadata panel, transparent flags, cross-submission compare<div class="bar" style="width:73%"></div></div></div>
+      <div class="tl"><div class="w">W8–22 · M8</div><div><strong>Corpus connectors</strong> — open scholarly, Wikimedia, bounded crawl, dedupe, takedown<div class="bar" style="width:85%"></div></div></div>
+      <div class="tl"><div class="w">W24–26 · M9</div><div><strong>Pilot, evaluation &amp; hardening</strong> — institutional pilot, benchmarks, security, accessibility<div class="bar" style="width:100%"></div></div></div>
+    </div>
+  </div>
+
+  <h2 id="risks"><span class="n">07</span> Major challenges &amp; required infrastructure</h2>
+  <div class="grid2">
+    <div class="card"><h3>Challenges</h3>
+      <ul>
+        <li><strong>Corpus scale</strong> — cannot match 47B web pages / 1.9B student papers; be explicit about coverage.</li>
+        <li><strong>AI/paraphrase detection</strong> — accuracy, bias, drift, adversarial evasion; abstain and explain.</li>
+        <li><strong>Legal</strong> — FERPA/GDPR/DPDP, consent for repositories, copyright of crawled sources, EU AI Act.</li>
+        <li><strong>Extraction</strong> — scanned PDFs, CJK/RTL, columns/tables, offset mapping.</li>
+        <li><strong>Trust</strong> — never present a score as a verdict; audit, appeal, reproducibility.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Infrastructure &amp; datasets</h3>
+      <ul>
+        <li>S3-compatible object storage · PostgreSQL · OpenSearch/ClickHouse · Redis + queue · GPU inference pool</li>
+        <li>Headless Chromium PDF renderer · Tika/LibreOffice sidecars · OIDC IdP · secrets manager · observability</li>
+        <li>Evaluation: PAN/P4P, Wikipedia revisions, ASAP/ICNALE/PELIC, pre-2022 human essays, multi-LLM generated sets, paraphrase sets</li>
+        <li>Corpus: OpenAlex, Crossref, CORE, arXiv, DOAJ, Wikimedia, Common Crawl subset, institutional repository (consented)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>REA evidence</h3>
+    <p class="muted">The <code>reverse-engineer-anything</code> skill framed this investigation. The REA CLI (<code>rea-agents@7.2.0</code>) ran a controlled headless Chromium scenario against public Turnitin pages. Evidence ID <span class="tag">ev_598e6fbd…e06d4</span>. 155 network transactions; third-party origins: OneTrust, Google Tag Manager, reCAPTCHA, Brightcove, 6sense, Google Fonts. Scope is the public site only; the authenticated product was not accessed.</p>
+  </div>
+</main>
+<footer>
+  Phase 1 research artefacts: <code>docs/phase-1-reverse-engineering/</code> · Documents, diagrams, source references, research log, final assessment · Generated 2026-12-19.
+</footer>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose', flowchart: { useMaxWidth: true }, er: { useMaxWidth: true } });
+</script>
+</body>
+</html>

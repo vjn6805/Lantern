@@ -1,0 +1,55 @@
+flowchart LR
+    subgraph LMS["LMS / Platform (VERIFIED)"]
+        L1["Canvas · Moodle · Blackboard · D2L"]
+        L2["Moodle Direct V2 plugin<br/>plagiarism_turnitin plugin"]
+        L3["LTI 1.3 Advantage Complete<br/>OIDC launch · Deep Linking 2.0<br/>NRPS roster · AGS grades"]
+    end
+
+    subgraph Integrator["Third-party Integrator"]
+        I1["Partner system<br/>X-Turnitin-Integration-Name<br/>X-Turnitin-Integration-Version"]
+        I2["API key (integration scope)<br/>created in Admin Console"]
+        I3["Webhook receiver<br/>verify HMAC signing_secret"]
+    end
+
+    subgraph TCA["Turnitin Core API (VERIFIED)"]
+        T1["https://{tenantName}.turnitin.com/api/v1"]
+        T2["Features · EULA · Submission · Index<br/>Similarity · Webhook · Groups"]
+        T3["Rate limiting (HTTP 429)"]
+    end
+
+    subgraph Reports["Report delivery (VERIFIED)"]
+        CV["Cloud Viewer<br/>viewer-url valid 60 s · session 1 h"]
+        PDFR["PDF generation<br/>POST similarity/pdf → poll → GET"]
+        WH["Webhooks<br/>SUBMISSION_COMPLETE<br/>SIMILARITY_COMPLETE<br/>SIMILARITY_UPDATED<br/>retry up to 24 h"]
+    end
+
+    subgraph Core["Turnitin Backend (INFERRED)"]
+        SUB["Submission store + index"]
+        SIM["Similarity engine"]
+        AI["AI engine (license)"]
+    end
+
+    L1 --> L3
+    L2 --> T1
+    I1 --> T1
+    I2 --> I1
+    T1 --> T2 --> T3
+    T2 --> SUB
+    SUB --> SIM
+    SUB --> AI
+    SIM --> WH --> I3
+    T2 --> CV
+    T2 --> PDFR
+
+    subgraph OurAlt["Our alternative (INFERRED design)"]
+        A1["OpenAPI 3.1 REST v1"]
+        A2["HMAC webhooks + event log + replay"]
+        A3["LTI 1.3 via ltijs / pylti1p3"]
+        A4["Signed single-use viewer JWT"]
+        A5["GB: PDF + JSON + CSV bulk export"]
+    end
+    Integrator -.->|"same documented flow"| A1
+    LMS -.->|"LTI 1.3"| A3
+    A1 --> A2
+    A1 --> A4
+    A1 --> A5

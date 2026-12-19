@@ -1,0 +1,22 @@
+{
+  "name": "lantern",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Lantern — an open-source academic originality platform",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.6.0",
+  "scripts": {
+    "dev": "pnpm --filter @lantern/api dev & pnpm --filter @lantern/web dev",
+    "dev:api": "pnpm --filter @lantern/api dev",
+    "dev:web": "pnpm --filter @lantern/web dev",
+    "build": "pnpm --filter @lantern/engine build && pnpm --filter @lantern/web build && pnpm --filter @lantern/api build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @lantern/engine test && pnpm --filter @lantern/api test",
+    "db:migrate": "pnpm --filter @lantern/api migrate",
+    "db:seed": "pnpm --filter @lantern/api seed",
+    "start": "pnpm --filter @lantern/api start"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

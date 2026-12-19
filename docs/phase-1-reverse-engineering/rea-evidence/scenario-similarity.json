@@ -1,0 +1,21 @@
+{
+  "browser": {
+    "mode": "launch",
+    "executable_path": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "headless": true
+  },
+  "start_url": { "url": "https://www.turnitin.com/" },
+  "environment": { "viewport": { "width": 1280, "height": 900, "device_scale_factor": 1 } },
+  "capture": {
+    "at_end": ["screenshot", "dom", "url"],
+    "events": ["network", "page-errors"],
+    "network": { "request_body": false, "response_body": false, "header_values": false },
+    "limits": { "max_network_transactions": 300, "max_events": 2000 }
+  },
+  "actions": [
+    { "step_id": "open-home", "action": "goto", "destination": { "url": "https://www.turnitin.com/" }, "wait_until": "load", "timeout_ms": 45000 },
+    { "step_id": "goto-similarity", "action": "goto", "destination": { "url": "https://in.turnitin.com/products/similarity/" }, "wait_until": "load", "timeout_ms": 45000 },
+    { "step_id": "wait-heading", "action": "wait_for", "locator": { "kind": "css", "selector": "h1" }, "state": "visible", "timeout_ms": 30000 }
+  ],
+  "command_timeout_ms": 30000
+}

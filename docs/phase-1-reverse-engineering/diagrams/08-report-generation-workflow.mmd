@@ -1,0 +1,54 @@
+sequenceDiagram
+    autonumber
+    actor U as Student / Instructor / Integrator
+    participant API as API / UI
+    participant SUB as Submission Service
+    participant Q as Job Queue
+    participant SIM as Similarity Worker
+    participant AI as AI Worker
+    participant DB as PostgreSQL + Object Store
+    participant V as Cloud Viewer
+    participant WH as Webhook Dispatcher
+
+    U->>API: Create submission (metadata, EULA)
+    API->>SUB: POST /submissions
+    SUB->>DB: store submission record (PENDING)
+    API-->>U: submission id
+
+    U->>API: Upload file
+    API->>SUB: upload
+    SUB->>DB: store original (SHA-256)
+    SUB->>Q: enqueue extract
+    Q->>SUB: extract text + metadata + word count
+    SUB->>DB: status COMPLETE, store extracted text
+    SUB->>WH: SUBMISSION_COMPLETE
+    WH-->>U: webhook (or integrator polls)
+
+    U->>API: PUT /submissions/{id}/similarity<br/>{search_repositories, exclusions, priority}
+    API->>SUB: request report
+    SUB->>Q: enqueue similarity job (priority lane optional)
+    Q->>SIM: fingerprint + retrieve + align
+    SIM->>DB: matches, sources, score, groups
+    SIM->>WH: SIMILARITY_COMPLETE
+    WH-->>U: webhook
+
+    opt AI report licensed and eligible
+        SUB->>Q: enqueue AI job
+        Q->>AI: windows → scores → threshold
+        AI->>DB: AI report (overall %, sentence flags, model version)
+        AI->>WH: AI report ready (UI indicator)
+    end
+
+    U->>API: POST /submissions/{id}/viewer-url
+    API->>V: signed URL (valid 60 s)
+    V-->>U: viewer session (1 h timeout)
+    U->>V: review highlights, source cards, filters
+    V->>DB: save filter state → new report revision (recompute %)
+
+    U->>API: POST /submissions/{id}/similarity/pdf
+    API->>Q: enqueue PDF render
+    Q->>DB: PDF stored
+    API-->>U: pdf_id → GET download
+
+    Note over U,V: UI: Download PDF from Share menu<br/>snapshot of visible layers + source list page
+    Note over V,DB: Filter change → SIMILARITY_UPDATED<br/>non-destructive recompute from stored matches

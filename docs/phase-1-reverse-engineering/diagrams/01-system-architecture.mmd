@@ -1,0 +1,94 @@
+flowchart TB
+    subgraph Clients["Clients (VERIFIED channels)"]
+        WUI["Turnitin Web UI<br/>Feedback Studio / Similarity / Clarity"]
+        LMS["LMS via LTI 1.1 / 1.3<br/>Canvas, Moodle, Blackboard, D2L"]
+        INT["TCA API Integrators"]
+        DC["Draft Coach<br/>Google Docs / Word Online"]
+    end
+
+    subgraph Edge["Edge / Identity (INFERRED internals)"]
+        GW["API Gateway + AuthN<br/>SSO, LTI launch, API key, EULA, tenancy"]
+        RL["Rate Limiting / 429"]
+    end
+
+    subgraph Core["Core Services (behaviour VERIFIED, components INFERRED)"]
+        SUB["Submission Service<br/>upload, validate, store, versions"]
+        ASG["Assignment / Course Service<br/>settings, repositories, due dates"]
+        RPT["Report Service<br/>viewer URL, PDF, exports"]
+        ADM["Admin Console<br/>features, API scopes, permissions"]
+        IDXAPI["Index API<br/>is_indexed / add_to_index"]
+    end
+
+    subgraph Async["Async Processing (jobs VERIFIED, queue tech INFERRED)"]
+        Q["Job Queue / Event Bus<br/>priority lane"]
+        EXT["Extract Worker<br/>DOCX/PDF/RTF/TXT/PPTX"]
+        MET["Metadata / Authorship Worker"]
+        FP["Fingerprint Worker<br/>k-gram + winnowing"]
+        SIM["Similarity Worker<br/>search, align, score, group"]
+        AI["AI Detection Worker<br/>AIW-2 family + AIR-1 (GPU)"]
+        PDF["PDF Render Worker"]
+    end
+
+    subgraph Data["Storage (INFERRED engines)"]
+        OS["Object Storage<br/>originals, extracted text, PDFs"]
+        PG["PostgreSQL<br/>tenants, users, submissions, reports, audit"]
+        FIDX["Fingerprint / Search Index<br/>OpenSearch / ClickHouse / GIN"]
+        LSH["MinHash + LSH Bands"]
+        CACHE["Redis<br/>cache + queues"]
+        MODEL["Model Registry<br/>versioned weights + calibration"]
+    end
+
+    subgraph Corpus["Corpus Pipeline (VERIFIED sources, INFERRED design)"]
+        CRAWL["Web Crawler<br/>current + archived pages"]
+        SCHOL["Publication Feeds<br/>journals, Crossref, repositories"]
+        REPO["Student Paper Repository<br/>global + institution-private"]
+        DEDUP["Normalise + Dedupe<br/>boilerplate removal"]
+    end
+
+    subgraph External["Licensed / Internal Services"]
+        VIEW["Cloud Viewer<br/>short-lived URL (60 s), session 1 h"]
+        WH["Webhooks<br/>HMAC signed, retry 24 h"]
+    end
+
+    WUI --> GW
+    LMS --> GW
+    INT --> GW
+    DC --> GW
+    GW --> RL --> SUB
+    GW --> ASG
+    GW --> RPT
+    GW --> ADM
+    GW --> IDXAPI
+
+    SUB --> OS
+    SUB --> PG
+    SUB --> Q
+    ASG --> PG
+    IDXAPI --> FIDX
+    Q --> EXT --> MET --> FP --> SIM --> AI --> PDF
+    EXT --> OS
+    MET --> PG
+    FP --> FIDX
+    FP --> LSH
+    SIM --> FIDX
+    SIM --> LSH
+    SIM --> PG
+    AI --> MODEL
+    AI --> PG
+    PDF --> OS
+    RPT --> VIEW
+    RPT --> OS
+    RPT --> PG
+    SIM --> WH
+    SUB --> WH
+    CRAWL --> DEDUP
+    SCHOL --> DEDUP
+    REPO --> DEDUP
+    DEDUP --> FP
+    DEDUP --> OS
+    PG --> CACHE
+
+    classDef verified fill:#d4edda,stroke:#155724,color:#000
+    classDef inferred fill:#fff3cd,stroke:#856404,color:#000
+    class WUI,LMS,INT,DC,SUB,ASG,RPT,ADM,IDXAPI,Q,EXT,FP,SIM,AI,PDF,VIEW,WH,CRAWL,SCHOL,REPO,OS,FIDX,MODEL verified
+    class GW,RL,MET,PG,LSH,CACHE,DEDUP inferred

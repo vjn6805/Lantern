@@ -1,0 +1,44 @@
+flowchart LR
+    subgraph Input["Query document"]
+        T["Extracted normalised text<br/>token positions ↔ char offsets"]
+        K["k-gram hashing<br/>(rolling hash, VERIFIED concept 'phrases with IDs')"]
+        W["Winnowing / fingerprint set<br/>(min hash per window) *params UNKNOWN*"]
+        T --> K --> W
+    end
+
+    subgraph Retrieval["Candidate retrieval (INFERRED / standard)"]
+        INV["Inverted fingerprint index<br/>hash → (doc_id, pos)"]
+        MH["MinHash signature + LSH bands"]
+        CAND["Candidate documents"]
+        W --> INV --> CAND
+        W --> MH --> CAND
+    end
+
+    subgraph Repos["Repositories (VERIFIED enum)"]
+        R1["INTERNET"]
+        R2["PUBLICATION"]
+        R3["SUBMITTED_WORK"]
+        R4["PRIVATE (institution)"]
+        R5["CROSSREF / POSTED_CONTENT"]
+    end
+    R1 & R2 & R3 & R4 & R5 --> INV
+
+    subgraph Verify["Verification & match building (INFERRED)"]
+        ALIGN["Position mapping + merge contiguous spans<br/>gap tolerance · optional local alignment"]
+        MATCH["Match objects<br/>{query span, source span, words, exactness}"]
+        RANK["Best-source ranking<br/>publication > internet · newer crawl wins (VERIFIED tie-breaks)"]
+        CAND --> ALIGN --> MATCH --> RANK
+    end
+
+    subgraph Post["Report post-processing (VERIFIED behaviour)"]
+        EXC["Exclusions<br/>quotes · bibliography · small matches (<8 words default)<br/>specific sources · auto-excludes / self-match scope"]
+        GRP["Match groups<br/>Not Cited/Quoted · Missing Quotations<br/>Missing Citation · Cited & Quoted"]
+        SCORE["Score = matched words ÷ total words × 100<br/>recomputed after exclusions"]
+        REV["Report revision stored<br/>viewer.json + PDF"]
+        RANK --> EXC --> GRP --> SCORE --> REV
+    end
+
+    subgraph Corpus["Corpus ingestion (INFERRED design)"]
+        F["Web / publications / papers"] --> BOIL["Boilerplate removal · language ID · dedupe"] --> K2["Fingerprint"] --> IDX2["Index + LSH"]
+        IDX2 --> INV
+    end

@@ -1,0 +1,87 @@
+# Self-hosted Lantern stack.
+# Usage: cp .env.example .env && docker compose up --build
+# The API serves the built web app on http://localhost:8787.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lantern
+      POSTGRES_PASSWORD: lantern
+      POSTGRES_DB: lantern
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lantern"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: lantern
+      MINIO_ROOT_PASSWORD: lantern-secret
+    volumes:
+      - miniodata:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgres://lantern:lantern@db:5432/lantern
+      HOST: 0.0.0.0
+      PORT: 8787
+      EMBEDDED_WORKER: "false"
+      STORAGE_DRIVER: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: lantern
+      S3_ACCESS_KEY: lantern
+      S3_SECRET_KEY: lantern-secret
+      APP_URL: http://localhost:8787
+      WEB_DIST: /app/apps/web/dist
+    command: ["sh", "-c", "node apps/api/dist/migrate.js && node apps/api/dist/server.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    ports:
+      - "8787:8787"
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgres://lantern:lantern@db:5432/lantern
+      STORAGE_DRIVER: s3
+      S3_ENDPOINT: http://minio:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: lantern
+      S3_ACCESS_KEY: lantern
+      S3_SECRET_KEY: lantern-secret
+      APP_URL: http://localhost:8787
+    command: ["node", "apps/api/dist/worker.js"]
+    depends_on:
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_started
+
+volumes:
+  pgdata:
+  miniodata:

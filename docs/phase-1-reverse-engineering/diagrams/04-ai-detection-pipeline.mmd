@@ -1,0 +1,33 @@
+flowchart TD
+    A["Submission text"] --> B{"Eligible?<br/><100 MB · .docx/.pdf/.txt/.rtf<br/>300–30,000 words"}
+    B -- "No" --> B1["Not processed · gray indicator"]
+    B -- "Yes" --> C["Language classifier<br/>language with largest share of text (VERIFIED)"]
+    C --> D{"Supported language?<br/>EN, ES, JA, AR, DE, NL, TR, FR, EL"}
+    D -- "No" --> B1
+    D -- "Yes" --> E["Select AIW model for language<br/>(language-specific tokenizer + splitter)"]
+    E --> F["Extract qualifying prose sentences<br/>(exclude title pages, references, short fragments)"]
+    F --> G["Build overlapping segment windows<br/>~few hundred words / 5–10 sentences<br/>stride = 1 sentence (VERIFIED description)"]
+    G --> H["Transformer classifier (AIW-2 family)<br/>window score p(AI) ∈ [0,1]"]
+    H --> I["Sentence score = weighted average<br/>of all windows containing the sentence"]
+    I --> J{"Sentence score > threshold?<br/>(threshold value UNKNOWN, per model)"}
+    J -- "Yes" --> K["Sentence flagged AI-generated"]
+    J -- "No" --> L["Sentence not flagged"]
+    K --> M{"Document share of flagged<br/>sentences > 20%?"}
+    M -- "No (1–19%)" --> N["Abstain: show '*%' only<br/>no percentage, no highlights (VERIFIED)"]
+    M -- "Yes (≥20%)" --> O["Overall AI % displayed<br/>blue sentence highlights"]
+    M -- "0%" --> O0["0% displayed (no AI detected)"]
+    O --> P{"English && paraphrase<br/>detection licensed?"}
+    P -- "Yes" --> Q["AIR-1 on AI-flagged sentences<br/>tags AI-generated + AI-paraphrased"]
+    P -- "No" --> R
+    Q --> S{"Before 4 Aug 2026 report?"}
+    S -- "Legacy report" --> S1["Blue = AI only<br/>Purple = AI + paraphrased"]
+    S -- "Current report" --> S2["Single blue highlight<br/>'AI-generated' (unified)"]
+    R["Report stored with model version,<br/>language, created_at, limitations"]
+    S1 --> R
+    S2 --> R
+    R --> U["AI report UI + PDF export<br/>independent of Similarity Report"]
+
+    subgraph Legend["Certainty"]
+        V["VERIFIED: eligibility, languages, windowing, weighted averaging,<br/>20% cutoff, *% abstention, model names, unified highlight, English-only paraphrase"]
+        X["UNKNOWN: model size, weights, training corpora, thresholds,<br/>qualifying-sentence algorithm, paraphrase signature"]
+    end

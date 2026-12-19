@@ -1,0 +1,74 @@
+flowchart TB
+    subgraph Clients2["Clients"]
+        WEBAPP["Instructor / Student Web App<br/>React or Vue SPA"]
+        LTI["LMS via LTI 1.3<br/>Deep Linking · NRPS · AGS"]
+        APIC["API clients (OpenAPI 3.1)"]
+        ADDIN["Draft add-in (later)"]
+    end
+
+    subgraph Edge2["Edge"]
+        GW2["API Gateway<br/>TLS · rate limit · authn (OIDC/SSO)<br/>API keys · tenant resolution"]
+    end
+
+    subgraph App["Application services (modular monolith first)"]
+        IAM["Identity · RBAC · tenancy · EULA"]
+        ASG2["Assignments · courses · settings · repositories"]
+        SUB2["Submissions · upload · versions · status"]
+        RPT2["Reports · viewer.json · filters · export"]
+        AI2["AI report service · model registry · abstention"]
+        AUTH2["Authorship · metadata · rule flags"]
+        ADM2["Admin · API keys · webhooks · audit log"]
+        LTI2["LTI 1.3 adapter"]
+    end
+
+    subgraph Workers2["Workers (idempotent jobs)"]
+        EX2["Extract · metadata"]
+        FP2["Fingerprint · index"]
+        SIM2["Similarity · align · rank"]
+        AIW["AI inference (GPU)"]
+        PDF2["PDF render (headless Chromium)"]
+        CORP["Corpus connectors + crawl"]
+    end
+
+    subgraph Stores2["Stores"]
+        PG2["PostgreSQL<br/>system of record"]
+        OBJ["S3-compatible object storage<br/>originals · text · structure · PDFs"]
+        OS2["OpenSearch / ClickHouse<br/>fingerprint postings + metadata"]
+        LSH2["LSH bands (Redis PG / dedicated)"]
+        REDIS["Redis<br/>cache · queues · locks"]
+        MLF["Model artefacts<br/>hashed, versioned"]
+    end
+
+    subgraph Ops["Operations & compliance"]
+        OBS["Metrics · logs · traces"]
+        AUD2["Append-only audit log"]
+        SEC["Secrets manager · KMS per tenant"]
+        BACK["Backups · DR · retention jobs"]
+    end
+
+    WEBAPP --> GW2
+    LTI --> LTI2 --> GW2
+    APIC --> GW2
+    ADDIN --> GW2
+    GW2 --> IAM & ASG2 & SUB2 & RPT2 & AI2 & AUTH2 & ADM2
+    SUB2 --> OBJ & PG2 & REDIS
+    SUB2 --> Workers2
+    EX2 --> OBJ & PG2
+    FP2 --> OS2 & LSH2 & OBJ
+    SIM2 --> OS2 & LSH2 & PG2
+    AIW --> MLF & PG2
+    PDF2 --> OBJ
+    CORP --> OBJ & OS2 & LSH2
+    RPT2 --> OBJ & PG2
+    ASG2 --> PG2
+    IAM --> PG2
+    ADM2 --> PG2
+    AI2 --> MLF
+    AUTH2 --> PG2
+    REDIS --> Workers2
+    App --> OBS & AUD2 & SEC & BACK
+
+    classDef phase1 fill:#d4edda,stroke:#155724,color:#000
+    classDef phase2 fill:#fff3cd,stroke:#856404,color:#000
+    class WEBAPP,LTI,APIC,GW2,IAM,ASG2,SUB2,RPT2,ADM2,LTI2,EX2,FP2,SIM2,PDF2,PG2,OBJ,OS2,REDIS,OBS,AUD2,SEC,BACK phase1
+    class ADDIN,AI2,AUTH2,AIW,CORP,LSH2,MLF phase2
